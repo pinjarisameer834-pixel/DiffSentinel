@@ -1,0 +1,20 @@
+---
+pid: 30308
+cwd: "C:\\Users\\Sameer Pinjari"
+command: "Set-Location \"C:\\Users\\Sameer Pinjari\\.cursor\\projects\\C-Users-SAMEER-1-AppData-Local-Temp-59d04b10-a211-4b11-9df3-1f504fb950a3\"; npm create vite@latest pr-review-tool -- --template react"
+title: "Create React project with Vite"
+status: failed   
+started_at: 2026-08-24T05:33:45.195Z
+running_for_ms: 74020    
+---
+npm ERR! code UNABLE_TO_VERIFY_LEAF_SIGNATURE
+npm ERR! errno UNABLE_TO_VERIFY_LEAF_SIGNATURE
+npm ERR! request to https://registry.npmjs.org/create-vite failed, reason: unable to verify the first certificate
+
+npm ERR! A complete log of this run can be found in: C:\Users\SAMEER~1\AppData\Local\Temp\cursor-sandbox-cache\35a07ccc72c233db1370c6ea8f38076d\npm\_logs\2026-08-24T05_33_47_973Z-debug-0.log
+
+---
+exit_code: 1
+elapsed_ms: 74020
+ended_at: 2026-08-24T05:34:59.215Z
+---
