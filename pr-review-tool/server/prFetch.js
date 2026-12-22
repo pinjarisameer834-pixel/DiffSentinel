@@ -40,6 +40,25 @@ export function parsePrUrl(raw) {
   return null
 }
 
+export function repoAccessMessage(provider, status, token, body = '') {
+  const host = provider === 'gitlab' ? 'GitLab' : 'GitHub'
+  const detail = String(body || '').slice(0, 180)
+
+  if (!token && (status === 401 || status === 403 || status === 404)) {
+    return `This ${host} repository is private or not publicly accessible. Add a git token with repo access and try again.`
+  }
+  if (token && status === 401) {
+    return `The git token was rejected by ${host}. Check the token and try again.`
+  }
+  if (token && (status === 403 || status === 404)) {
+    return `Could not access this ${host} pull request. Check the URL, or use a git token that can read the repository.`
+  }
+  if (status === 403 && /rate limit/i.test(detail)) {
+    return `${host} rate limit reached. Add a git token and try again.`
+  }
+  return `${host} API ${status}: ${detail || 'request failed'}`
+}
+
 async function githubRequest(url, token, accept = 'application/vnd.github+json') {
   const headers = {
     Accept: accept,
@@ -49,10 +68,8 @@ async function githubRequest(url, token, accept = 'application/vnd.github+json')
   const response = await fetch(url, { headers })
   const body = await response.text()
   if (!response.ok) {
-    const error = new Error(
-      `GitHub API ${response.status}: ${body.slice(0, 180) || response.statusText}`,
-    )
-    error.status = response.status === 404 ? 404 : 502
+    const error = new Error(repoAccessMessage('github', response.status, token, body))
+    error.status = response.status === 401 || response.status === 403 || response.status === 404 ? 400 : 502
     throw error
   }
   return { body, response }
@@ -64,10 +81,8 @@ async function gitlabRequest(url, token) {
   const response = await fetch(url, { headers })
   const body = await response.text()
   if (!response.ok) {
-    const error = new Error(
-      `GitLab API ${response.status}: ${body.slice(0, 180) || response.statusText}`,
-    )
-    error.status = response.status === 404 ? 404 : 502
+    const error = new Error(repoAccessMessage('gitlab', response.status, token, body))
+    error.status = response.status === 401 || response.status === 403 || response.status === 404 ? 400 : 502
     throw error
   }
   return JSON.parse(body)
@@ -213,7 +228,7 @@ export async function fetchPullRequest(prUrl, token) {
   } catch (error) {
     if (error.status) throw error
     const wrapped = new Error(
-      `Could not fetch the PR (${error.message}). Use a git token for private repos, or import files / paste the diff instead.`,
+      `Could not fetch the PR (${error.message}). Check the URL, or import files / paste the diff instead.`,
     )
     wrapped.status = 502
     throw wrapped

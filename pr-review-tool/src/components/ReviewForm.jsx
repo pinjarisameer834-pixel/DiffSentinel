@@ -111,7 +111,7 @@ export default function ReviewForm({ onSubmit, loading, error, onLoadSample }) {
             />
           </label>
           <label className="field">
-            <span>Git token <em className="field-hint">optional</em></span>
+            <span>Git token <em className="field-hint">optional for public repos, required for private</em></span>
             <input
               type="password"
               autoComplete="off"

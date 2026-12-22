@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { parsePrUrl } from './prFetch.js'
+import { parsePrUrl, repoAccessMessage } from './prFetch.js'
 
 describe('parsePrUrl', () => {
   it('parses GitHub pull request URLs', () => {
@@ -20,5 +20,21 @@ describe('parsePrUrl', () => {
 
   it('returns null for unrelated URLs', () => {
     assert.equal(parsePrUrl('https://example.com/not-a-pr'), null)
+  })
+})
+
+describe('repoAccessMessage', () => {
+  it('asks for a token when a private repo is requested without one', () => {
+    assert.match(
+      repoAccessMessage('github', 404, ''),
+      /private or not publicly accessible. Add a git token/,
+    )
+  })
+
+  it('does not ask for a token when a public request fails for another reason', () => {
+    assert.equal(
+      repoAccessMessage('github', 500, '', 'boom'),
+      'GitHub API 500: boom',
+    )
   })
 })

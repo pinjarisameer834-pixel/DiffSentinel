@@ -4,6 +4,9 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { getUserFromRequest, login, logout, requireAuth, signup } from './auth.js'
 import { runPipeline } from './pipeline.js'
+import { enableSystemCertificates } from './systemCa.js'
+
+enableSystemCertificates()
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const PROJECT_ROOT = path.resolve(__dirname, '..')
